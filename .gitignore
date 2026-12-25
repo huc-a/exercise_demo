@@ -1,0 +1,27 @@
+# Maven / Java
+target/
+*.class
+*.jar
+*.war
+
+# 环境变量（真实密码不要进 Git，模板是 .env.example）
+.env
+
+# 日志
+*.log
+logs/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# 本地数据目录（如手动挂载的数据卷目录）
+data/
+
+# 系统文件
+.DS_Store
+Thumbs.db
