@@ -1,0 +1,84 @@
+.coupon-card {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  // 已使用/已过期：整体置灰，状态另有文字徽标，不只靠颜色
+  &.is-muted {
+    background: var(--color-surface-muted);
+    color: var(--color-text-tertiary);
+
+    .amount {
+      color: var(--color-text-tertiary);
+    }
+  }
+}
+
+.coupon-amount {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  padding-right: var(--space-4);
+  border-right: 1px dashed var(--color-border-strong);
+  text-align: center;
+}
+
+.amount {
+  color: var(--color-brand);
+  font-size: var(--font-size-price-lg);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.threshold {
+  margin-top: var(--space-1);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+.coupon-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.coupon-name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.coupon-desc {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.coupon-expire {
+  margin-top: var(--space-1);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.coupon-side {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-2);
+}

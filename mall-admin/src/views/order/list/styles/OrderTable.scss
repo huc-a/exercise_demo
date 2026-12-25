@@ -1,0 +1,15 @@
+.order-table__no {
+  display: block;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.order-table__discount {
+  color: var(--color-danger);
+  font-weight: 500;
+}
+
+.order-table__refund-reason {
+  max-width: 120px;
+  margin: var(--space-1) auto 0;
+}

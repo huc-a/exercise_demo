@@ -1,0 +1,223 @@
+// Design Token：语义化 CSS Variables，浅色在 :root、深色在 html.dark。
+// 页面样式只引用 var(--*)，不写死颜色/间距；切换主题只换变量值。
+// 对比度（WCAG 2.1 相对亮度公式实测）：正文组合均 ≥ 4.5:1（AA），
+// 数值见交付报告；改色时须复算，勿只凭观感调亮。
+
+:root {
+  color-scheme: light;
+
+  // 品牌与语义色（白字压品牌色 5.12:1；品牌色压白底 5.12:1、压页面底 4.73:1）
+  --color-brand: #cc3524;
+  --color-brand-hover: #c23322;
+  --color-brand-active: #a92b1c;
+  --color-brand-soft: #fdeeea;
+  --color-on-brand: #ffffff;
+  --color-success: #1e7a46;
+  --color-success-soft: #e6f4ec;
+  --color-warning: #8f5c00;
+  --color-warning-soft: #fdf3e0;
+  --color-error: #c81e12;
+  --color-error-soft: #fdecea;
+  --color-info: #46698f;
+  --color-info-soft: #eaf0f7;
+
+  // 背景与表面
+  --color-bg: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef0f3;
+  --color-surface-hover: #f7f8fa;
+
+  // 文字：主 15.78/14.59、次 7.51/6.95、三级 5.31/4.91/4.65（白底/页底/灰底）、
+  // 占位符压白底 4.83（均 AA）
+  --color-text-primary: #1f2329;
+  --color-text-secondary: #4e5561;
+  --color-text-tertiary: #646c78;
+  --color-text-placeholder: #6b7280;
+
+  --color-border: #e3e6eb;
+  --color-border-strong: #b6bcc6;
+  // 表单控件边界（非文本对比 ≥ 3:1，白底 3.31:1）
+  --color-border-control: #868e99;
+
+  // 字体
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-price: 20px;
+  --font-size-price-lg: 28px;
+  --line-height-tight: 1.3;
+  --line-height-normal: 1.55;
+
+  // 间距
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  // 圆角 / 阴影 / 层级 / 动效
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 4px rgb(31 35 41 / 8%);
+  --shadow-md: 0 4px 16px rgb(31 35 41 / 12%);
+  --shadow-header: 0 1px 6px rgb(31 35 41 / 8%);
+  --z-header: 100;
+  --z-overlay: 200;
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+
+  // 布局与断点（媒体查询用 breakpoints.scss 的 SCSS 变量，数值一致）
+  --layout-max-width: 1200px;
+  --header-height: 60px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+
+  // Element Plus 变量映射：让组件库与自有 Token 同步换肤
+  --el-color-primary: var(--color-brand);
+  --el-color-primary-light-3: #dd6a5c;
+  --el-color-primary-light-5: #e89a8f;
+  --el-color-primary-light-7: #f3c0b7;
+  --el-color-primary-light-8: #f8d5cf;
+  --el-color-primary-light-9: var(--color-brand-soft);
+  --el-color-primary-dark-2: var(--color-brand-active);
+  --el-color-success: var(--color-success);
+  --el-color-success-light-8: #c4e3d1;
+  --el-color-success-light-9: var(--color-success-soft);
+  --el-color-success-dark-2: #185f37;
+  --el-color-warning: var(--color-warning);
+  --el-color-warning-light-8: #f3dfae;
+  --el-color-warning-light-9: var(--color-warning-soft);
+  --el-color-warning-dark-2: #714a00;
+  --el-color-danger: var(--color-error);
+  --el-color-danger-light-8: #f6c6c0;
+  --el-color-danger-light-9: var(--color-error-soft);
+  --el-color-danger-dark-2: #a0180e;
+  --el-color-info: var(--color-info);
+  --el-color-info-light-8: #c9d8e8;
+  --el-color-info-light-9: var(--color-info-soft);
+  --el-color-info-dark-2: #375471;
+  --el-bg-color: var(--color-surface);
+  --el-bg-color-page: var(--color-bg);
+  --el-bg-color-overlay: var(--color-surface);
+  --el-text-color-primary: var(--color-text-primary);
+  --el-text-color-regular: var(--color-text-secondary);
+  --el-text-color-secondary: var(--color-text-tertiary);
+  --el-text-color-placeholder: var(--color-text-placeholder);
+  --el-text-color-disabled: var(--color-text-tertiary);
+  --el-border-color: var(--color-border-strong);
+  --el-border-color-light: var(--color-border);
+  --el-border-color-lighter: var(--color-border);
+  --el-border-color-extra-light: var(--color-border);
+  --el-border-color-dark: var(--color-border-control);
+  --el-border-color-darker: var(--color-border-control);
+  --el-fill-color: var(--color-surface-muted);
+  --el-fill-color-light: var(--color-surface-muted);
+  --el-fill-color-lighter: var(--color-surface-hover);
+  --el-fill-color-extra-light: var(--color-surface-hover);
+  --el-fill-color-dark: var(--color-border);
+  --el-fill-color-darker: var(--color-border-strong);
+  --el-fill-color-blank: var(--color-surface);
+  --el-disabled-bg-color: var(--color-surface-muted);
+  --el-disabled-text-color: var(--color-text-tertiary);
+  --el-disabled-border-color: var(--color-border);
+  --el-skeleton-color: var(--color-surface-muted);
+  --el-skeleton-to-color: var(--color-surface-hover);
+  --el-box-shadow: var(--shadow-md);
+  --el-box-shadow-light: var(--shadow-sm);
+  --el-box-shadow-lighter: var(--shadow-sm);
+  --el-mask-color: rgb(31 35 41 / 50%);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  // 深色认真配色：品牌色提亮以保证深底对比度，背景用蓝灰阶而非纯黑反转。
+  // 品牌色压卡面 5.65:1、压页底 6.37:1；深字压品牌色 5.59:1。
+  --color-brand: #ff6a55;
+  --color-brand-hover: #ff7d69;
+  --color-brand-active: #f0563f;
+  --color-brand-soft: #3a2422;
+  --color-on-brand: #1f2329;
+  --color-success: #4cc38a;
+  --color-success-soft: #1d2f27;
+  --color-warning: #f0b429;
+  --color-warning-soft: #332a16;
+  --color-error: #ff6b5e;
+  --color-error-soft: #37211f;
+  --color-info: #7aa7d9;
+  --color-info-soft: #1f2a38;
+
+  --color-bg: #14171c;
+  --color-surface: #1e222a;
+  --color-surface-muted: #262b34;
+  --color-surface-hover: #2a303a;
+
+  // 主 13.71/15.45、次 8.54/9.62、三级 6.26/7.05/5.58（卡面/页底/灰底）、
+  // 占位符压卡面 5.15（均 AA）
+  --color-text-primary: #eceef1;
+  --color-text-secondary: #b8bec9;
+  --color-text-tertiary: #9aa3b1;
+  --color-text-placeholder: #8b93a1;
+
+  --color-border: #31363f;
+  --color-border-strong: #4d545f;
+  --color-border-control: #78818f;
+
+  --shadow-sm: 0 1px 4px rgb(0 0 0 / 35%);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 45%);
+  --shadow-header: 0 1px 6px rgb(0 0 0 / 45%);
+
+  --el-color-primary-light-3: #c94f3d;
+  --el-color-primary-light-5: #9c3d2f;
+  --el-color-primary-light-7: #6e2c22;
+  --el-color-primary-light-8: #55231b;
+  --el-color-primary-light-9: var(--color-brand-soft);
+  --el-color-primary-dark-2: var(--color-brand-hover);
+  --el-color-success-light-8: #2a4636;
+  --el-color-success-light-9: var(--color-success-soft);
+  --el-color-warning-light-8: #4a3d1d;
+  --el-color-warning-light-9: var(--color-warning-soft);
+  --el-color-danger-light-8: #4d2c28;
+  --el-color-danger-light-9: var(--color-error-soft);
+  --el-color-info-light-8: #2c3a4b;
+  --el-color-info-light-9: var(--color-info-soft);
+  // html.dark 特异性高于 :root，需在此重申映射，盖过 EP dark css-vars 的默认值
+  --el-bg-color: var(--color-surface);
+  --el-bg-color-page: var(--color-bg);
+  --el-bg-color-overlay: var(--color-surface);
+  --el-text-color-primary: var(--color-text-primary);
+  --el-text-color-regular: var(--color-text-secondary);
+  --el-text-color-secondary: var(--color-text-tertiary);
+  --el-text-color-placeholder: var(--color-text-placeholder);
+  --el-text-color-disabled: var(--color-text-tertiary);
+  --el-border-color: var(--color-border-strong);
+  --el-border-color-light: var(--color-border);
+  --el-border-color-lighter: var(--color-border);
+  --el-border-color-extra-light: var(--color-border);
+  --el-border-color-dark: var(--color-border-control);
+  --el-border-color-darker: var(--color-border-control);
+  --el-fill-color: var(--color-surface-muted);
+  --el-fill-color-light: var(--color-surface-muted);
+  --el-fill-color-lighter: var(--color-surface-hover);
+  --el-fill-color-extra-light: var(--color-surface-hover);
+  --el-fill-color-dark: var(--color-border);
+  --el-fill-color-darker: var(--color-border-strong);
+  --el-fill-color-blank: var(--color-surface);
+  --el-disabled-bg-color: var(--color-surface-muted);
+  --el-disabled-text-color: var(--color-text-tertiary);
+  --el-disabled-border-color: var(--color-border);
+  --el-skeleton-color: var(--color-surface-muted);
+  --el-skeleton-to-color: var(--color-surface-hover);
+  --el-mask-color: rgb(0 0 0 / 65%);
+}

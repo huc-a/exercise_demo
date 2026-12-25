@@ -1,0 +1,16 @@
+.review-table {
+  &__name {
+    display: block;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* 长评价自然换行，不撑破表格 */
+  &__content {
+    margin: 0;
+    color: var(--text-regular);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}

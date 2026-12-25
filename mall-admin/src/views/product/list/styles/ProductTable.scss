@@ -1,0 +1,10 @@
+.product-table__name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* 零库存除颜色外还有数字 0 本身，不只靠颜色传达 */
+.product-table__stock-low {
+  color: var(--color-danger);
+  font-weight: 600;
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="菜牙商城后台管理：商品、分类与订单管理。" />
+    <meta name="theme-color" content="#2563eb" />
+    <title>菜牙商城后台</title>
+    <script>
+      // 防主题闪烁：首屏渲染前按持久化偏好 / 系统偏好给 <html> 打上 dark 类，
+      // 与 src/composables/useTheme.ts 的判定逻辑保持一致。
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('mall-admin-theme')
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+        } catch (e) {
+          /* localStorage 不可用时保持浅色，不阻塞渲染 */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

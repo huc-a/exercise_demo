@@ -1,0 +1,16 @@
+.product-page {
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+
+  &__search {
+    width: 280px;
+    max-width: 100%;
+    flex: 0 1 280px;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-page__search {
+    flex: 1 1 180px;
+  }
+}

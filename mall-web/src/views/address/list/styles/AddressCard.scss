@@ -1,0 +1,49 @@
+.address-card {
+  height: 100%;
+
+  // 默认地址除徽标文字外再加边框强调，不只靠颜色区分
+  &.is-default {
+    border-color: var(--color-success);
+  }
+
+  :deep(.el-card__body) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+.address-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.receiver {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.phone {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.address-text {
+  flex: 1;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}

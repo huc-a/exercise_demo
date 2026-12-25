@@ -1,0 +1,30 @@
+.timeline {
+  margin-top: var(--space-2);
+}
+
+.timeline-body {
+  padding: var(--space-3) var(--space-2) 0;
+}
+
+.timeline-steps {
+  // 步骤标题/描述颜色跟随 Token（EP 变量已在 tokens.scss 映射，这里只调字号间距）
+  :deep(.el-step__title) {
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-tight);
+  }
+
+  :deep(.el-step__description) {
+    padding-bottom: var(--space-4);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.timeline-error,
+.timeline-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}

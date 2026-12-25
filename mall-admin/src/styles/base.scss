@@ -1,0 +1,248 @@
+/** 全局基础样式：只放跨页面共用的规则，页面专属样式在各页 styles/ 下。 */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+::selection { background: var(--color-primary-soft); color: var(--text-primary); }
+
+/* 键盘焦点可见（鼠标点击不打扰）；EP 控件内部已有边框高亮，这里兜底外圈 */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.el-input__wrapper:focus-within,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  outline: none;
+}
+
+/* 跳到主内容（键盘/读屏），平时隐藏、聚焦时出现 */
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: calc(var(--z-sidebar) + 10);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  transform: translateY(-300%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+/* 实心按钮：hover/active/字色全走 Token，避免 EP 预置 light-3 粉彩底 + 白字低对比 */
+@mixin solid-button($name) {
+  .el-button--#{$name} {
+    --el-button-text-color: var(--color-on-#{$name});
+    --el-button-bg-color: var(--color-#{$name});
+    --el-button-border-color: var(--color-#{$name});
+    --el-button-hover-text-color: var(--color-on-#{$name});
+    --el-button-hover-bg-color: var(--color-#{$name}-hover);
+    --el-button-hover-border-color: var(--color-#{$name}-hover);
+    --el-button-active-text-color: var(--color-on-#{$name});
+    --el-button-active-bg-color: var(--color-#{$name}-active);
+    --el-button-active-border-color: var(--color-#{$name}-active);
+    --el-button-disabled-text-color: var(--text-secondary);
+    --el-button-disabled-bg-color: var(--color-#{$name}-soft);
+    --el-button-disabled-border-color: var(--color-#{$name}-soft);
+  }
+
+  /* link 型按钮是文字色而非实心底，还原为状态色文字 */
+  .el-button--#{$name}.is-link {
+    --el-button-text-color: var(--color-#{$name});
+    --el-button-hover-text-color: var(--color-#{$name}-hover);
+    --el-button-active-text-color: var(--color-#{$name}-active);
+    --el-button-disabled-text-color: var(--text-placeholder);
+  }
+}
+
+@each $name in primary, success, warning, danger, info {
+  @include solid-button($name);
+}
+
+/* 状态筛选选中态与主按钮同色系（深色下深蓝字） */
+.el-radio-button__original-radio:checked + .el-radio-button__inner {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: -1px 0 0 0 var(--color-primary);
+}
+
+.el-tag { font-weight: 500; }
+
+/* 列表页共用：工具栏 / 表格横滚容器 / 分页 / 空与错误状态 */
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+
+  &__spacer { flex: 1; }
+}
+
+.table-wrap {
+  overflow-x: auto;
+
+  .el-table { min-width: 720px; }
+  &--wide .el-table { min-width: 880px; }
+  &--narrow .el-table { min-width: 560px; }
+}
+
+/* 表格密度与层级：表头小字加粗、单元格纵向留白统一、数字等宽 */
+.el-table {
+  th.el-table__cell {
+    font-weight: 600;
+    padding: var(--space-2) 0;
+  }
+
+  td.el-table__cell {
+    padding: var(--space-2) 0;
+  }
+
+  .cell { line-height: 1.5; }
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.load-error {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--text-secondary);
+
+  p { margin: 0 0 var(--space-4); }
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+/* 弹窗：小屏不溢出、圆角阴影统一、底部按钮区与正文分隔 */
+.el-dialog {
+  max-width: calc(100vw - 32px);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+
+  .el-dialog__header {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-color-light);
+  }
+
+  .el-dialog__title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .el-dialog__footer {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-color-light);
+  }
+}
+
+/* 表单：标签与校验提示层级统一 */
+.el-form-item__label {
+  color: var(--text-regular);
+  font-weight: 500;
+}
+
+.el-form-item__error {
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
+.form-hint {
+  flex-basis: 100%;
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+@media (max-width: 1024px) { .page-pagination { justify-content: center; } }
+
+@media (max-width: 768px) {
+  /* 分页只留翻页核心控件，避免挤压换行成两行 */
+  .page-pagination {
+    .el-pagination__sizes,
+    .el-pagination__jump {
+      display: none;
+    }
+  }
+
+  .el-empty { padding: var(--space-5) 0; }
+}
+
+@media (max-width: 560px) {
+  /* 弹窗表单标签改顶部对齐，输入区占满宽度 */
+  .el-dialog .el-form-item {
+    flex-direction: column;
+    align-items: stretch;
+
+    .el-form-item__label {
+      justify-content: flex-start;
+      width: auto !important;
+      height: auto;
+      padding-bottom: var(--space-1);
+      line-height: 1.5;
+    }
+
+    .el-form-item__content {
+      margin-left: 0 !important;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

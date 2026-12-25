@@ -1,9 +1,15 @@
 server:
-  port: 8081
+  port: 8093
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
   application:
-    name: order-service
+    name: mall-order-service
   config:
     import: "optional:nacos:${spring.application.name}.yaml"
   cloud:
@@ -11,17 +17,22 @@ spring:
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         username: ${NACOS_USERNAME:nacos}
-        password: ${NACOS_PASSWORD:nacos}
+        password: ${NACOS_PASSWORD}
       config:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         username: ${NACOS_USERNAME:nacos}
-        password: ${NACOS_PASSWORD:nacos}
+        password: ${NACOS_PASSWORD}
         file-extension: yaml
   datasource:
-    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:3306/order_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:3306/mall_order_db?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
-    password: ${MYSQL_ROOT_PASSWORD:exercise_root_123}
+    password: ${MYSQL_ROOT_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: 6379
+      password: ${REDIS_PASSWORD}
 
 # Seata 客户端：注册中心用 Nacos 找 Seata Server（TC），配置走本地文件（即本 yml）
 seata:
@@ -35,7 +46,7 @@ seata:
       server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
       group: SEATA_GROUP
       username: ${NACOS_USERNAME:nacos}
-      password: ${NACOS_PASSWORD:nacos}
+      password: ${NACOS_PASSWORD}
   config:
     type: file
   service:
@@ -45,9 +56,20 @@ seata:
 rocketmq:
   name-server: ${ROCKETMQ_NAME_SERVER:127.0.0.1:9876}
   producer:
-    group: order-producer-group
+    group: mall-order-producer-group
+
+# JWT 校验密钥，必须和 user-service 签发时用的 JWT_SECRET 一致
+jwt:
+  secret: ${JWT_SECRET}
+
+# 调用商品服务内部接口（/internal/**）时带的令牌
+internal:
+  token: ${INTERNAL_TOKEN}
 
 management:
+  endpoint:
+    health:
+      show-details: never
   endpoints:
     web:
       exposure:
@@ -56,4 +78,4 @@ management:
 logging:
   level:
     root: INFO
-    com.caiya.exercise: INFO
+    com.caiya.mall: INFO

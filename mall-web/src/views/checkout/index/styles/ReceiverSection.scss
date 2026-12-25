@@ -1,0 +1,107 @@
+@use '../../../../styles/breakpoints' as *;
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.section-title {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+.address-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.address-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast),
+    background var(--duration-fast);
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  // 选中：品牌边框 + 柔和底色，不只靠颜色（另有单选语义与默认标签）
+  &.selected {
+    border-color: var(--color-brand);
+    background: var(--color-brand-soft);
+  }
+
+  // 键盘聚焦到隐藏的单选框时，整卡显示焦点环
+  &:focus-within {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+.address-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.address-name {
+  font-weight: 600;
+}
+
+.address-phone {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.address-detail {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.empty-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.empty-hint,
+.empty-tip-inline {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}
+
+.empty-tip-inline {
+  margin-bottom: var(--space-3);
+}
+
+.alert-action {
+  margin-top: var(--space-2);
+}
+
+.manage-link {
+  margin-top: var(--space-2);
+  text-align: right;
+}
+
+@media (max-width: $breakpoint-sm) {
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

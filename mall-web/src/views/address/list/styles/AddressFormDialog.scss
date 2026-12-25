@@ -1,0 +1,19 @@
+@use '../../../../styles/breakpoints' as *;
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+
+  &--region {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .form-row,
+  .form-row--region {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

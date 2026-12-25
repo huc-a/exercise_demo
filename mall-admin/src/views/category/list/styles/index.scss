@@ -1,0 +1,15 @@
+.category-page {
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+
+  &__count {
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__name {
+    display: block;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+}

@@ -1,0 +1,12 @@
+.theme-toggle {
+  flex-shrink: 0;
+  color: var(--text-regular);
+  background: var(--bg-surface-muted);
+  border-color: var(--border-color);
+  box-shadow: var(--shadow-sm);
+
+  &:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+}

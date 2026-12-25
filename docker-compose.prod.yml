@@ -1,0 +1,83 @@
+# 生产覆盖层：与主 compose 叠加使用，不要单独用这个文件启动。
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# 提供：自动重启、日志轮转、内存上限、健康检查。
+#
+# 健康检查说明：后端镜像是 eclipse-temurin:17-jre（Ubuntu 底），有 bash，
+# 但没有 curl/wget，所以用 bash 的 /dev/tcp 发一个 HTTP 请求探 actuator/health，
+# 响应里出现 "status":"UP" 才算健康。前端是 nginx:alpine（busybox），有 wget。
+# 注意：/dev/tcp 是 bash 特性，必须用 bash -c，不能用 sh。
+
+x-prod-common: &prod-common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-backend-resources: &backend-resources
+  deploy:
+    resources:
+      limits:
+        memory: 512M
+
+x-frontend-resources: &frontend-resources
+  deploy:
+    resources:
+      limits:
+        memory: 128M
+
+services:
+  mall-gateway-service:
+    <<: [*prod-common, *backend-resources]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8090 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  mall-user-service:
+    <<: [*prod-common, *backend-resources]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8091 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  mall-product-service:
+    <<: [*prod-common, *backend-resources]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8092 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  mall-order-service:
+    <<: [*prod-common, *backend-resources]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8093 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  mall-web:
+    <<: [*prod-common, *frontend-resources]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  mall-admin:
+    <<: [*prod-common, *frontend-resources]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

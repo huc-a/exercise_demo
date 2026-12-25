@@ -1,0 +1,142 @@
+@use '../../../../styles/breakpoints' as *;
+
+.reviews-card {
+  margin-top: var(--space-5);
+}
+
+.reviews-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.reviews-title {
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.reviews-avg {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// 星级颜色走品牌 Token，双主题一致
+.avg-rate,
+.review-rate {
+  --el-rate-fill-color: var(--color-brand);
+  --el-rate-void-color: var(--color-border-strong);
+}
+
+.avg-score {
+  color: var(--color-brand);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.avg-count {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}
+
+.review-skeleton {
+  margin-bottom: var(--space-4);
+}
+
+.review-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.review-skeleton-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.review-skeleton-line {
+  width: 40%;
+}
+
+.review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-item {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
+// 头像占位：首字母 + 品牌浅底
+.review-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+.review-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.review-user {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.review-time {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+.review-content {
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.reviews-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+
+@media (max-width: $breakpoint-sm) {
+  .reviews-title {
+    font-size: var(--font-size-lg);
+  }
+
+  .review-item {
+    padding: var(--space-3) 0;
+  }
+}

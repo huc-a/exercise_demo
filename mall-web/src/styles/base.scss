@@ -1,0 +1,212 @@
+@use './tokens';
+
+// 全局基础样式：只放重置与跨页面通用规则，页面样式在各自 styles/ 下。
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  transition: background-color var(--duration-normal), color var(--duration-normal);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+}
+
+// 键盘焦点可见（鼠标点击不出现）；EP 控件另有自身 focus 描边
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+// 仅读屏可见（页面主标题、状态播报等）
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// 页面通用标题与页头（标题 + 右侧操作）
+.page-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  margin-bottom: var(--space-5);
+}
+
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+
+  .page-title {
+    margin-bottom: 0;
+  }
+}
+
+// 金额数字等宽对齐，避免跳动
+.price,
+.total,
+.item-subtotal {
+  font-variant-numeric: tabular-nums;
+}
+
+// Element Plus 与 Token 对齐
+.el-card {
+  --el-card-bg-color: var(--color-surface);
+  --el-card-border-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+// 输入控件边界用 control 级边框（非文本对比 ≥ 3:1），聚焦回品牌色
+.el-input,
+.el-textarea,
+.el-input-number {
+  --el-input-border-color: var(--color-border-control);
+  --el-input-hover-border-color: var(--color-text-tertiary);
+  --el-input-focus-border-color: var(--color-brand);
+  --el-input-text-color: var(--color-text-primary);
+  --el-input-placeholder-color: var(--color-text-placeholder);
+  --el-input-bg-color: var(--color-surface);
+  --el-input-clear-hover-color: var(--color-text-secondary);
+}
+
+// 表单：标签次级色加粗；校验错误绝对定位于预留间距内，出现时不跳动
+.el-form-item {
+  margin-bottom: var(--space-5);
+}
+
+.el-form-item__label {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.el-form-item__error {
+  padding-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  color: var(--color-error);
+}
+
+// EP 相邻按钮默认 margin-left 与各处 flex gap 叠加，统一去掉、只用 gap
+.el-button + .el-button {
+  margin-left: 0;
+}
+
+// 主按钮文字跟随 on-brand：浅色白字 5.12:1，深色深字压亮品牌色 5.59:1
+//（EP 默认恒白字，深色下仅约 2.9:1 不达标）
+.el-button--primary {
+  --el-button-text-color: var(--color-on-brand);
+  --el-button-hover-text-color: var(--color-on-brand);
+  --el-button-active-text-color: var(--color-on-brand);
+}
+
+// 购物车角标、分页当前页同理
+.el-badge__content {
+  color: var(--color-on-brand);
+  border-color: var(--color-surface);
+}
+
+.el-pagination.is-background .el-pager li.is-active,
+.el-pagination.is-background .el-pager li.active {
+  color: var(--color-on-brand);
+}
+
+// 主按钮禁用态不用 EP 的浅粉底白字（对比不足），改灰底三级字（AA）
+.el-button--primary.is-disabled,
+.el-button--primary.is-disabled:hover,
+.el-button--primary.is-disabled:focus {
+  color: var(--color-text-tertiary);
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-border);
+}
+
+// 标签文字加粗，状态不只靠颜色（文字本身即状态名）
+.el-tag {
+  font-weight: 600;
+}
+
+// Toast / 确认弹窗：移动端不溢出、长文案换行、边框与表面跟随主题
+.el-message {
+  max-width: calc(100vw - 32px);
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+
+  .el-message__content {
+    overflow-wrap: anywhere;
+    color: var(--color-text-primary);
+  }
+}
+
+.el-message-box {
+  max-width: calc(100vw - 32px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+
+  .el-message-box__title,
+  .el-message-box__message {
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+}
+
+// 分页当前页与悬浮跟随品牌色（EP 默认已用 primary，此处只统一圆角）
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .btn-next,
+.el-pagination.is-background .el-pager li {
+  border-radius: var(--radius-sm);
+}
+
+// 空状态文案对比度（EP 默认偏淡）
+.el-empty__description p {
+  color: var(--color-text-tertiary);
+}
+
+// 尊重系统减动效：关过渡/骨架动画（EP 骨架动画由其自身 keyframes 驱动）
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

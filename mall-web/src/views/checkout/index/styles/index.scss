@@ -1,0 +1,22 @@
+@use '../../../../styles/breakpoints' as *;
+
+// 桌面双列（收货信息+优惠券 | 商品清单），≤768 单列堆叠
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.checkout-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (max-width: $breakpoint-md) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}

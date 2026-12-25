@@ -1,0 +1,14 @@
+// 收藏态：品牌色文字 + 浅底 + 加粗，与 aria-pressed 对应，不只靠图标形状
+.favorite-btn--active {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-weight: 700;
+
+  &:hover,
+  &:focus {
+    border-color: var(--color-brand-hover);
+    background: var(--color-brand-soft);
+    color: var(--color-brand-hover);
+  }
+}

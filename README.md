@@ -1,320 +1,277 @@
-# exercise-demo：Spring Cloud Alibaba 微服务练手项目
+# 微服务商城 mall-demo
 
-一个最小但完整的下单流程，用来练手 **Nacos + MySQL + Redis + RocketMQ + Seata** 这套微服务底座如何协作。业务故意做得很小（查商品、下单、扣库存、扣余额、发通知），目的是让你把注意力放在组件之间的配合上，而不是业务代码。
+一个完整的微服务商城练手系统：商城前台 + 商城后台 + 4 个后端微服务，
+复用 exercise-demo 已部署的中间件（Nacos / MySQL / Redis / RocketMQ / Seata）。
 
-核心演示场景：
-
-- 用户 1（余额 1000 元）买 100 元的商品 → 下单成功，库存和余额一起扣减，并异步收到一条通知。
-- 用户 2（余额只有 10 元）买同一件商品 → 扣余额失败，**已经建好的订单和已经扣掉的库存被自动回滚**。这就是 Seata 分布式事务。
-
-## 版本组合
-
-版本不匹配是这套架构最常见的坑，本项目锁死一组已验证的组合，不要随意升级单个组件：
-
-| 组件 | 版本 |
-|---|---|
-| JDK | 17 |
-| Spring Boot | 3.2.4 |
-| Spring Cloud | 2023.0.1 |
-| Spring Cloud Alibaba | 2023.0.1.0 |
-| Nacos | 2.3.2 |
-| Seata | 2.0.0 |
-| RocketMQ | 5.1.4 |
-| MySQL | 8.0 |
-| Redis | 7 |
-
-## 每个组件在本项目里具体干什么
-
-不是泛泛介绍，下面每条都对应本项目里的真实行为：
-
-- **Nacos（8848）**：5 个业务服务启动后把自己的地址注册到 Nacos；订单服务调用库存、账户服务时不写死 IP，而是去 Nacos 查。配置也放 Nacos，可以改完不重启就生效（见验证步骤 d）。Nacos 自己的配置数据持久化在 MySQL 的 `nacos` 库里。
-- **MySQL（3306）**：正式账本。商品、库存、账户余额、订单都存在这里，每个业务服务一个库。Nacos 和 Seata 的系统数据也各有一个库。参与 Seata 事务的业务库里有一张 `undo_log` 表，存回滚所需的信息。
-- **Redis（6379）**：两处用途。一是商品查询的缓存（cache-aside）：查商品先查 Redis，没有再查 MySQL 并回填，第二次查同一商品直接走缓存。二是通知服务把消费到的通知消息存进 Redis，供 `GET /api/notifications` 查询。
-- **RocketMQ（NameServer 9876 + Broker 10911）**：订单事务提交成功后，订单服务往 `order-created-topic` 发一条消息，通知服务异步消费。通知慢或暂时挂掉都不影响下单结果，消息会留在 Broker 里等消费。NameServer 只做路由目录，真正存消息的是 Broker。
-- **Seata（8091，控制台 7091）**：下单时订单服务开启全局事务，建订单、扣库存、扣余额是三个分支。任何一步失败（比如用户 2 余额不足），Seata 协调已完成的分支全部回滚，保证三处数据要么一起成功、要么像没发生过。
-
-业务服务：
-
-| 服务 | 端口 | 职责 |
-|---|---|---|
-| gateway-service | 8080 | 统一入口，所有请求先进网关再转发 |
-| order-service | 8081 | 下单（Seata 全局事务）、查订单、事务提交后发 MQ 消息 |
-| inventory-service | 8082 | 查商品（Redis cache-aside）、扣库存 |
-| account-service | 8083 | 查余额、扣余额 |
-| notification-service | 8084 | 消费 MQ 消息存 Redis、查通知列表 |
-
-## 架构图
+## 系统结构
 
 ```mermaid
-flowchart LR
-    Client["curl / 浏览器"] --> GW["gateway-service<br/>8080"]
-    GW --> Order["order-service<br/>8081"]
-    GW --> Inv["inventory-service<br/>8082"]
-    GW --> Acc["account-service<br/>8083"]
-    GW --> Noti["notification-service<br/>8084"]
+flowchart TB
+    WEB["mall-web 商城前台<br/>127.0.0.1:3000"]
+    ADMIN["mall-admin 商城后台<br/>127.0.0.1:3001"]
+    GW["gateway-service 网关<br/>8090"]
+    USER["user-service<br/>8091<br/>注册/登录/JWT"]
+    PRODUCT["product-service<br/>8092<br/>分类/商品/库存"]
+    ORDER["order-service<br/>8093<br/>下单/支付/发货"]
+    NACOS["Nacos<br/>注册/配置中心"]
+    MYSQL[("MySQL<br/>mall_user_db<br/>mall_product_db<br/>mall_order_db")]
+    REDIS[("Redis<br/>商品缓存")]
+    SEATA["Seata<br/>分布式事务"]
+    MQ["RocketMQ<br/>order-paid-topic"]
 
-    Order -- "扣库存" --> Inv
-    Order -- "扣余额" --> Acc
-    Order -- "事务提交后发消息<br/>order-created-topic" --> Broker["RocketMQ Broker<br/>10911"]
-    Broker --> Noti
-
-    Inv -- "先查缓存" --> Redis[("Redis<br/>6379")]
-    Noti -- "存通知" --> Redis
-    Order --> MySQL[("MySQL<br/>3306")]
-    Inv --> MySQL
-    Acc --> MySQL
-
-    GW -. "注册/发现/配置" .-> Nacos["Nacos<br/>8848"]
-    Order -.-> Nacos
-    Inv -.-> Nacos
-    Acc -.-> Nacos
-    Noti -.-> Nacos
-    Order -. "全局事务协调" .-> Seata["Seata Server<br/>8091"]
-    Inv -.-> Seata
-    Acc -.-> Seata
-
-    NS["RocketMQ NameServer<br/>9876"] -. "路由目录" .-> Broker
+    WEB --> GW
+    ADMIN --> GW
+    GW --> USER
+    GW --> PRODUCT
+    GW --> ORDER
+    ORDER -. "Feign 查价/扣库存/恢复库存" .-> PRODUCT
+    USER --> MYSQL
+    PRODUCT --> MYSQL
+    PRODUCT --> REDIS
+    ORDER --> MYSQL
+    ORDER -. "支付成功发消息" .-> MQ
+    USER -. 注册 .-> NACOS
+    PRODUCT -. 注册 .-> NACOS
+    ORDER -. 注册 .-> NACOS
+    GW -. 发现 .-> NACOS
+    ORDER -. 全局事务 .-> SEATA
+    PRODUCT -. 分支事务 .-> SEATA
 ```
 
-下单时序（用户 1 成功路径）：
+## 服务与端口
 
-1. 请求经网关到订单服务，订单服务开启 Seata 全局事务。
-2. 订单服务在订单库建订单（分支 1），调用库存服务扣库存（分支 2），调用账户服务扣余额（分支 3）。
-3. 三个分支都成功 → 全局事务提交，订单状态 `PAID`。
-4. 事务提交后，订单服务发 RocketMQ 消息，通知服务消费并把通知存入 Redis。
+| 服务 | 端口 | 说明 |
+| --- | --- | --- |
+| mall-web | 3000 | 商城前台（浏览商品、购物车、下单、支付） |
+| mall-admin | 3001 | 商城后台（商品/分类管理、订单发货、数据统计） |
+| gateway-service | 8090 | API 网关，前后台统一入口 |
+| user-service | 8091 | 注册、登录（签发 JWT）、用户信息 |
+| product-service | 8092 | 分类、商品、库存（Redis 缓存） |
+| order-service | 8093 | 下单、支付、取消、发货、统计 |
 
-用户 2 失败路径：第 3 步扣余额时发现余额不足抛异常 → Seata 回滚分支 1、2 → 订单不存在、库存恢复原样，接口返回失败。
+中间件不在本项目里，复用 exercise-demo 的：MySQL 3306、Redis 6379、
+Nacos 8848、RocketMQ 9876/10911、Seata 8091/7091。所有端口只绑 127.0.0.1。
 
-## 快速开始
+## 启动前提与步骤
 
-### 前置条件
-
-- Docker（Engine 或 Docker Desktop）+ Docker Compose v2（`docker compose version` 能输出版本号）。
-- 内存：建议给 Docker 至少 **8 GB**。6 个中间件容器 + 5 个 Java 服务同时跑，4 GB 很容易 OOM 或启动超时。
-- 磁盘：首次构建要拉镜像和 Maven 依赖，预留 10 GB 以上。
-- 本机端口 8080–8084、3306、6379、8848、9848、9876、10911、7091、8091 未被占用（所有端口只绑定 `127.0.0.1`，不会暴露到局域网/公网）。
-
-### 启动
-
-```bash
-git clone https://github.com/huc-a/exercise_demo.git
-cd exercise_demo
-
-# 可选：复制环境变量文件，按需改密码等
-cp .env.example .env
-
-# 构建并启动全部容器（中间件 + 5 个业务服务）
-docker compose up -d --build
-```
-
-首次启动要下载镜像、编译 5 个服务、初始化数据库，**几分钟是正常的**。后续启动会快很多。
-
-### 等服务就绪
-
-```bash
-# 看容器状态，全部 Up（healthy）才算好
-docker compose ps
-
-# 跟踪日志，看到各服务 Started / 注册成功
-docker compose logs -f order-service
-
-# 网关通了再开始验证（返回商品 JSON 即就绪）
-curl http://127.0.0.1:8080/api/products/1
-```
-
-如果 curl 一时连不上，等 30 秒再试；Java 服务要等 Nacos、MySQL、Seata 都就绪后才完成注册。
-
-### 控制台地址
-
-| 控制台 | 地址 | 账号 |
-|---|---|---|
-| Nacos | http://127.0.0.1:8848/nacos | `nacos` / `nacos` |
-| Seata | http://127.0.0.1:7091 | `seata` / `seata` |
-
-在 Nacos 控制台「服务管理 → 服务列表」里应该能看到 5 个业务服务都已注册上线——这是判断整套环境是否真的通了的第一检查点。
-
-### 种子数据
-
-| 数据 | 内容 |
-|---|---|
-| 商品 1 | 练习商品A，100 元，库存 100 |
-| 商品 2 | 练习商品B，50 元，库存 5 |
-| 用户 1 | 余额 1000 元 |
-| 用户 2 | 余额 10 元（专门演示余额不足回滚） |
-
-## 动手验证四步
-
-下面命令都走网关 `http://127.0.0.1:8080`，可直接粘贴。也可以一键跑脚本：`bash scripts/smoke-test.sh`。
-
-### a) 查商品两次，第二次走 Redis 缓存
-
-```bash
-curl http://127.0.0.1:8080/api/products/1
-curl http://127.0.0.1:8080/api/products/1
-```
-
-预期：两次都返回商品 1（练习商品A，价格 100，库存 100，字段名以实际返回为准）。第一次查时 Redis 里没有，库存服务查 MySQL 并回填缓存；第二次直接命中 Redis。
-
-验证缓存里确实有 key（key 名以实际为准，先用通配符找）：
-
-```bash
-docker compose exec redis redis-cli --scan --pattern '*product*'
-# 如果 Redis 设了密码，加上 -a <密码>（见 .env）
-docker compose exec redis redis-cli --scan --pattern '*product*' | head -1 | xargs -I{} docker compose exec redis redis-cli GET {}
-```
-
-能看到商品 JSON，说明 cache-aside 生效。把这个 key 删掉（`DEL <key>`）再查一次商品，key 会重新出现——这就是缓存回填。
-
-### b) 用户 1 下单成功
-
-```bash
-# 下单：用户1 买 商品1 x1（100 元）
-curl -X POST http://127.0.0.1:8080/api/orders \
-  -H 'Content-Type: application/json' \
-  -d '{"userId":1,"productId":1,"count":1}'
-```
-
-预期：返回订单信息，状态为 `PAID`，记下返回的订单 `id`。然后逐项核对：
-
-```bash
-# 查订单（把 1 换成上一步返回的 id）
-curl http://127.0.0.1:8080/api/orders/1
-
-# 库存应从 100 变成 99
-curl http://127.0.0.1:8080/api/products/1
-
-# 用户1 余额应从 1000 变成 900
-curl http://127.0.0.1:8080/api/accounts/1
-
-# 通知列表应出现这笔订单的通知（异步的，可能要等 1-2 秒再查）
-curl http://127.0.0.1:8080/api/notifications
-```
-
-四项都对，说明 Seata 事务提交 + RocketMQ 异步通知整条链路通了。
-
-### c) 用户 2 下单失败，观察 Seata 回滚
-
-先记下当前库存（上一步后应为 99），然后用余额只有 10 元的用户 2 买 100 元的商品 1：
-
-```bash
-curl http://127.0.0.1:8080/api/products/1
-
-curl -X POST http://127.0.0.1:8080/api/orders \
-  -H 'Content-Type: application/json' \
-  -d '{"userId":2,"productId":1,"count":1}'
-```
-
-预期：接口返回失败（余额不足之类的错误）。关键是验证**没有留下半成品数据**：
-
-```bash
-# 库存应和下单前一模一样（没被扣掉）
-curl http://127.0.0.1:8080/api/products/1
-
-# 用户2 余额仍是 10
-curl http://127.0.0.1:8080/api/accounts/2
-
-# 通知列表不应多出用户2 的成功通知
-curl http://127.0.0.1:8080/api/notifications
-```
-
-下单流程里订单其实已经建了、库存也扣了，是扣余额失败后 Seata 把前两步回滚掉的。可以去 Seata 控制台（http://127.0.0.1:7091）看这笔全局事务的回滚记录。
-
-### d) 在 Nacos 改配置，服务动态刷新
-
-仓库 `nacos-config/` 目录里有示例配置文件。做法：
-
-1. 先看当前值（还没建 Nacos 配置时是本地默认值）：
+1. **先启动 exercise-demo 的中间件**（商城通过外部 Docker 网络
+   `exercise-demo_default` 加入同一网络，用容器名访问中间件）：
 
    ```bash
-   curl http://127.0.0.1:8080/api/orders/config-demo
-   # {"featureEnabled":false,"greeting":"hello from local application.yml"}
+   cd ../exercise-demo
+   docker compose up -d mysql redis nacos rocketmq-nameserver rocketmq-broker seata
    ```
 
-2. 打开 Nacos 控制台 →「配置管理 → 配置列表」→ 点「+」新建。
-3. **Data ID** 填 `order-service.yaml`；**Group** 填 `DEFAULT_GROUP`；配置格式选 YAML。
-4. 把 `nacos-config/order-service.yaml` 的内容粘贴进去，发布。
-5. 不重启服务，再查一次，上面的值应变成示例里的 `true` 和 `hello from nacos config`。然后把 `demo.greeting` 改成任意一句话再发布，接口会跟着变。
+   商城服务名带 mall- 前缀，与 exercise-demo 的业务服务同网络共存不撞名，
+   exercise-demo 的业务服务不用停。
 
-这演示的是配置中心的核心价值：改配置不用重新打包、不用重启服务，Nacos 会把变更推送给订阅的服务。注意 Data ID 和 Group 必须与服务配置里声明的一致，写错一个字服务就读不到，也不会报错——这是最常见的「改了没生效」原因。
+2. **配置密钥**（必填，没有默认值，缺了 compose 直接报错）：
 
-## 目录结构
+   ```bash
+   cd ../mall-demo
+   cp .env.example .env
+   # 编辑 .env 填入真实值；JWT_SECRET / INTERNAL_TOKEN 用 openssl rand -hex 32 生成
+   # MYSQL/REDIS/NACOS 密码要与 exercise-demo 中间件的实际密码一致
+   ```
 
-```text
-exercise-demo/
-├── docker-compose.yml      # 全部容器编排（中间件 + 5 个业务服务）
-├── .env.example            # 环境变量示例（密码等），复制为 .env 使用
-├── gateway-service/        # 网关 8080
-├── order-service/          # 订单服务 8081
-├── inventory-service/      # 库存服务 8082
-├── account-service/        # 账户服务 8083
-├── notification-service/   # 通知服务 8084
-├── sql/                    # 建库建表 + 种子数据 SQL
-├── config/                 # 中间件配置（Seata、RocketMQ broker.conf 等）
-├── nacos-config/           # Nacos 配置示例（验证步骤 d 用）
-└── scripts/
-    ├── smoke-test.sh       # 一键冒烟测试
-    └── reset-demo.sh       # 重置演示数据（删卷重建，有确认）
+3. **导入商城数据库**（幂等脚本，可重复执行；必须带 utf8mb4，否则中文乱码）：
+
+   ```bash
+   docker exec -i exercise-mysql mysql --default-character-set=utf8mb4 -uroot -p < sql/mall-init.sql
+   ```
+
+4. **启动商城**：
+
+   ```bash
+   docker compose up -d --build
+   docker compose ps
+   ```
+
+5. 打开前台 http://127.0.0.1:3000 ，后台 http://127.0.0.1:3001 。
+   在 InstaBox 上跑时，用端口发布功能把 3000/3001/8090 发布出去再访问。
+
+## 账号
+
+| 用户名 | 密码 | 角色 |
+| --- | --- | --- |
+| admin | admin123 | 管理员（进后台），**首次登录后必须改密** |
+
+普通用户在前台自己注册。种子数据只建管理员，不建演示账号。
+
+## 购物流程
+
+1. 前台浏览商品（商品列表走 Redis 缓存），加入购物车。
+2. 登录后提交订单：order-service 查商品最新价格算总价，
+   在 **Seata 全局事务**里建订单 + 扣库存，任一步失败全部回滚
+   （比如库存不足，订单不会留下半成品）。
+3. 订单状态 `UNPAID`，点支付（模拟支付）变为 `PAID`，
+   事务提交后发 RocketMQ 消息 `order-paid-topic`。
+4. 未支付订单可取消，状态变 `CANCELLED` 并恢复库存（同样是全局事务）。
+5. 管理员在后台看到订单，点发货，状态变 `SHIPPED`。
+
+订单状态流转：`UNPAID -> PAID -> SHIPPED`，或 `UNPAID -> CANCELLED`。
+
+## 接口清单
+
+统一走网关 `http://127.0.0.1:8090`。需登录的接口带请求头
+`Authorization: Bearer <JWT>`（登录接口返回）。错误格式统一 `{message: "..."}`。
+
+### 用户（user-service）
+
+| 方法 | 路径 | 说明 | 鉴权 |
+| --- | --- | --- | --- |
+| POST | /api/auth/register | 注册 | 无 |
+| POST | /api/auth/login | 登录，返回 JWT | 无 |
+| GET | /api/users/me | 当前用户信息 | 登录 |
+
+### 商品（product-service）
+
+| 方法 | 路径 | 说明 | 鉴权 |
+| --- | --- | --- | --- |
+| GET | /api/categories | 分类列表 | 无 |
+| GET | /api/products | 商品列表（可按分类/关键词查） | 无 |
+| GET | /api/products/{id} | 商品详情 | 无 |
+| POST/PUT/DELETE | /api/admin/products/** | 商品增删改、上下架 | ADMIN |
+| POST/PUT/DELETE | /api/admin/categories/** | 分类增删改 | ADMIN |
+
+### 订单（order-service）
+
+| 方法 | 路径 | 说明 | 鉴权 |
+| --- | --- | --- | --- |
+| POST | /api/orders | 下单 `{items:[{productId,count}],receiverName,receiverPhone,receiverAddress}` | 登录 |
+| GET | /api/orders | 我的订单列表 | 登录 |
+| GET | /api/orders/{id} | 订单详情 | 本人/ADMIN |
+| POST | /api/orders/{id}/pay | 支付（模拟） | 本人 |
+| POST | /api/orders/{id}/cancel | 取消订单并恢复库存 | 本人 |
+| GET | /api/admin/orders?status=&page=1&size=10 | 全部订单分页 | ADMIN |
+| POST | /api/admin/orders/{id}/ship | 发货 | ADMIN |
+| GET | /api/admin/stats | 统计 `{orderCount,paidOrderCount,totalAmount}` | ADMIN |
+
+服务间内部接口（不走网关，带 `X-Internal-Token` 头）：
+`POST /internal/products/batch`（批量查商品）、
+`POST /internal/products/deduct`（扣库存）、
+`POST /internal/products/restore`（恢复库存）。
+
+## 技术栈
+
+Java 17、Spring Boot 3.2.4、Spring Cloud 2023.0.1、
+Spring Cloud Alibaba 2023.0.1.0（Nacos/Seata）、RocketMQ 5.1.4、
+MySQL 8.0、Redis 7、JdbcTemplate 手写 SQL、JWT HS256 手写签发/校验、
+Vue 前端 + Nginx。每个服务独立数据库（mall_user_db / mall_product_db / mall_order_db）。
+
+## 生产部署
+
+### 1. 配置 .env（强密钥）
+
+```bash
+cp .env.example .env
+openssl rand -hex 32   # 生成 JWT_SECRET，再生成一个给 INTERNAL_TOKEN
 ```
 
-## 常见问题排查
+- `JWT_SECRET`、`INTERNAL_TOKEN`、`MYSQL_ROOT_PASSWORD`、`REDIS_PASSWORD`、
+  `NACOS_PASSWORD` 都是必填项，没有默认值，缺失或为空时 compose 直接报错退出。
+- MySQL/Redis/Nacos 密码必须与 exercise-demo 中间件的实际密码一致；
+  中间件改密码时两边一起改，并重启商城服务。
+- `CORS_ALLOWED_ORIGINS` 写浏览器实际访问的域名（含协议，逗号分隔），
+  例如 `https://shop.example.com,https://admin.example.com`。
+- `.env` 已被 `.gitignore` 忽略，不要提交到 git，不要发给别人。
 
-**发消息超时 / 下单卡住最后报错，但能连上 NameServer**
-多半是 RocketMQ 的 `brokerIP1` 填错。Broker 会把 `brokerIP1` 告诉客户端，客户端按这个地址直连 Broker。本项目业务服务和 Broker 在同一 Docker 网络，`brokerIP1` 应填 Broker 的容器名（见 `config/` 下的 `broker.conf`）；如果你把业务服务改到宿主机上跑，就要填宿主机 IP 并放通 10911。
+### 2. 一键部署
 
-**服务注册不上 Nacos / Nacos 服务列表是空的**
-Nacos 2.x 客户端走 gRPC，需要 **9848** 端口（8848 + 1000），只通 8848 不够。检查 `docker compose ps` 里 Nacos 的端口映射和容器状态，再看业务服务日志里连接 Nacos 的报错。另外确认服务配置里的 Nacos 地址在容器内用的是服务名（如 `nacos:8848`）而不是 `localhost`。
+前提：exercise-demo 中间件已启动，`.env` 已填好。
 
-**Seata 找不到 TC / 下单报事务相关错误**
-检查三处一致性：Seata Server 注册到 Nacos 的 namespace、group，与业务服务配置里 `seata.registry.nacos` 的 namespace、group 必须完全一致；业务服务的事务组名（tx-service-group）与 Nacos 里 `seataServer.properties` 的 `service.vgroupMapping.<事务组>` 映射要对上。任何一处写错，客户端都找不到事务协调器。
+```bash
+./scripts/deploy.sh
+```
 
-**端口被占用，容器起不来**
-报错里会写哪个端口。先 `docker compose ps` 看是不是旧容器没停，再查本机占用（如 `lsof -i :8080` 或 Windows 上 `netstat -ano | findstr 8080`），停掉占用进程或改 `docker-compose.yml` 里的宿主机端口。
+脚本会：检查 `.env` 必填项 → 以 utf8mb4 导入 `sql/mall-init.sql` →
+用主 compose + 生产覆盖层（`docker-compose.prod.yml`：自动重启、日志轮转、
+内存上限、健康检查）构建启动 → 等网关变 healthy → 打印访问端口。
 
-**第一次构建很慢 / 中途下载失败**
-首次要拉全部镜像 + Maven 依赖，网络慢时几分钟到十几分钟都正常。失败就重跑 `docker compose up -d --build`，已下载的层会复用。国内网络可给 Docker 和 Maven 配镜像加速。
+手动等价命令：
 
-**容器反复重启**
-`docker compose logs <服务名>` 看第一条报错。常见原因：内存不够被 OOM kill（加大 Docker 内存）、依赖的中间件还没就绪（等一会或看 healthcheck 状态）、数据库初始化 SQL 没执行完。
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+```
+
+### 3. 修改管理员密码
+
+种子管理员 `admin` 初始密码 `admin123`，**首次登录后必须立即修改**
+（后台改密入口或改密接口）。重复导入 `sql/mall-init.sql` 不会把密码重置回初始值。
+
+### 4. HTTPS 反向代理（公网入口）
+
+所有商城端口只绑 `127.0.0.1`。公网访问不要直接把 8090（网关）或 3001（后台）
+裸奔到公网，用反向代理加 HTTPS，只暴露 443。Caddy 示例（自动申请证书）：
+
+```caddyfile
+shop.example.com {
+    reverse_proxy 127.0.0.1:3000
+}
+
+admin.example.com {
+    reverse_proxy 127.0.0.1:3001
+}
+```
+
+前台/后台的 nginx 已把 `/api/` 代理到网关，所以不需要单独暴露 8090。
+同时把 `.env` 的 `CORS_ALLOWED_ORIGINS` 改成上面两个 https 域名。
+后台域名建议再加一层访问控制（Caddy basic_auth 或 IP 白名单）。
+
+### 5. 备份与恢复
+
+```bash
+./scripts/backup.sh    # 导出三个商城库到 backups/mall-时间.sql.gz，保留最近 7 份
+```
+
+建议用 cron 每天跑一次，并把 `backups/` 同步到另一台机器或对象存储
+（备份和数据库在同一块盘上不算备份）。恢复：
+
+```bash
+gunzip -c backups/mall-20261225-120000.sql.gz | \
+  docker exec -i exercise-mysql mysql --default-character-set=utf8mb4 -uroot -p
+```
+
+### 6. 日志
+
+生产覆盖层已配日志轮转（单文件 10m、保留 3 份）。查看：
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f mall-order-service
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps   # 看健康状态
+```
+
+### 7. 中文乱码注意事项
+
+导入 SQL 必须带 `--default-character-set=utf8mb4`，脚本开头也有
+`SET NAMES utf8mb4;`。不带字符集导入时，分类名、商品名等中文会变成乱码，
+而且是写进数据库的乱码，事后只能清库重导。
+
+### 8. 扩容与单机版边界（诚实说明）
+
+- 商城 4 个后端和 2 个前端都是无状态的，可以多副本扩容
+  （去掉 `container_name`、端口改随机映射，前面加负载均衡即可）。
+- **中间件目前是单机版**：MySQL、Redis、Nacos、RocketMQ、Seata 各一个容器，
+  复用的是 exercise-demo 那套。真上生产，中间件需要集群化
+  （MySQL 主从/云数据库、Redis 哨兵/集群、Nacos 集群、RocketMQ 集群），
+  这不在本项目范围内。
+- **支付是模拟支付**，点支付直接变已支付，没有对接真实渠道。
+  接微信支付/支付宝需要商户号、证书和公网回调域名，不在本次范围。
+- 当前形态适合：单机小流量正式使用、演示、练手。不要把它当成已过
+  高可用/容灾验收的生产系统。
 
 ## 安全提醒
 
-这是练手项目，默认配置**只适合本机**：
+- 密钥全部走 `.env`，代码和 compose 里没有默认密码；上公网前确认
+  `.env` 里都是强随机值，管理员密码已改。
+- 端口只绑 127.0.0.1，公网只暴露反向代理的 443；
+  不要把 Nacos 控制台（8848）公开出去。
+- 支付是模拟支付，不要当真实收款商城用。
 
-- Nacos `nacos/nacos`、Seata `seata/seata`、MySQL/Redis 密码都是练习默认值；所有端口只绑定 `127.0.0.1`，本机之外访问不到。
-- 如果要放到云服务器或公网，至少先做：改掉全部默认密码、用防火墙/安全组限制中间件端口来源（3306、6379、8848、9876、10911、7091、8091 绝不裸露公网）、网关前加 HTTPS、`.env` 不要提交到 Git。
-- 不要把真实业务数据和真实支付/短信密钥放进这个练习环境。
-
-## 练手练习题
-
-由易到难，每题练一个点：
-
-1. **加取消订单**：`POST /api/orders/{id}/cancel`，恢复库存、退回余额，练 Seata 事务的反向操作和幂等（重复取消不能重复退）。
-2. **商品列表加缓存**：给商品列表接口也做 cache-aside，并处理单个商品变更时列表缓存失效，练缓存一致性。
-3. **通知落库**：通知服务把消息存 MySQL 而不是 Redis，练 MQ 消费的幂等（同一消息重复投递只存一条）。
-4. **订单超时取消**：下单先建 `UNPAID` 订单，发 RocketMQ 延迟消息，超时未支付自动取消并恢复库存，练延迟消息和状态机。
-5. **加 Sentinel 限流**：给网关或下单接口加限流规则，压测看被限流时的返回，练流量治理。
-6. **库存防超卖**：把商品 2 库存改小，并发下单抢购，观察超卖并用数据库乐观锁/条件更新修复，练并发一致性。
-7. **服务扩容**：把 inventory-service 起两个实例注册到 Nacos，观察订单服务调用的负载均衡，练服务发现的实际价值。
-8. **故障演练**：下单中途停掉通知服务，恢复后看通知是否补发；再停掉一个中间件，记录各接口的表现，练对单点故障的直观认识。
-
-## 停止与清理
+## 停止
 
 ```bash
-# 停止全部容器，保留数据（下次 up 数据还在）
-docker compose down
-
-# 停止并删除全部数据卷：MySQL 数据、Redis 数据、Nacos 配置、MQ 消息全没，
-# 下次启动会重新初始化种子数据。只在想彻底重置时用。
-docker compose down -v
+docker compose -f docker-compose.yml -f docker-compose.prod.yml down
+# 数据在 exercise-demo 的 MySQL 卷里，不受影响
 ```
-
-想一键重置演示数据（带确认提示）：
-
-```bash
-bash scripts/reset-demo.sh
-```
-
-## 脚本
-
-- `bash scripts/smoke-test.sh`：依次验证查商品、下单成功、通知到达、余额不足回滚、库存/余额复查，失败会指出哪一步并以非 0 退出码结束。可通过 `BASE_URL` 环境变量改网关地址。
-- `bash scripts/reset-demo.sh`：删除全部数据卷并重新构建启动，恢复到种子数据状态，执行前需输入 `yes` 确认。

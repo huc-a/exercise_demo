@@ -1,0 +1,141 @@
+@use '../../../../styles/breakpoints' as *;
+
+.order-card {
+  margin-bottom: var(--space-4);
+}
+
+.order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.order-no {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.order-time {
+  flex: 1;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.order-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.item-count {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.item-subtotal {
+  width: 100px;
+  flex-shrink: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+// 收货信息：长地址任意换行，不撑破卡片
+.receiver {
+  display: flex;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.receiver-label {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+}
+
+.receiver-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+}
+
+.summary-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+// 用券订单：原价划线 + 优惠金额，与实付并排展示
+.original-price {
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  text-decoration: line-through;
+}
+
+.discount {
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  color: var(--color-brand);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+@media (max-width: $breakpoint-sm) {
+  .order-item {
+    gap: var(--space-3);
+  }
+
+  .item-subtotal {
+    width: auto;
+  }
+
+  .order-foot {
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+}

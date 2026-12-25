@@ -1,0 +1,50 @@
+.order-detail {
+  padding: var(--space-3) var(--space-6) var(--space-4) 48px;
+
+  &__meta {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-sm);
+  }
+
+  &__row {
+    display: flex;
+    gap: var(--space-3);
+    line-height: 1.7;
+
+    dt {
+      flex-shrink: 0;
+      width: 64px;
+      color: var(--text-secondary);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--text-regular);
+      min-width: 0;
+    }
+  }
+
+  /* 长地址自然换行，不撑破展开区 */
+  &__address {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  &__table {
+    overflow-x: auto;
+
+    .el-table {
+      min-width: 560px;
+    }
+  }
+
+  &__name {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .order-detail {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+}

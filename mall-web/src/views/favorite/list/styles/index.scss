@@ -1,0 +1,76 @@
+@use '../../../../styles/breakpoints' as *;
+
+// 网格列数与首页一致：1440→4、1024→3、390→2
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  min-height: 200px;
+}
+
+.skeleton-card {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.skeleton-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+}
+
+.skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.skeleton-short {
+  width: 55%;
+}
+
+.skeleton-button {
+  width: 100%;
+  height: 32px;
+  margin-top: var(--space-2);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+
+// 取消收藏的离开/补位动画（减动效由 base.scss 全局处理）
+.favorite-leave-active {
+  transition: opacity var(--duration-normal), transform var(--duration-normal);
+}
+
+.favorite-leave-to {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.favorite-move {
+  transition: transform var(--duration-normal);
+}
+
+@media (max-width: $breakpoint-lg) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+
+  .skeleton-lines {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+}

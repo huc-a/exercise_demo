@@ -1,10 +1,16 @@
 server:
-  port: 8080
+  port: 8090
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
   application:
-    name: gateway-service
-  # 从 Nacos 配置中心拉取 gateway-service.yaml；optional 表示没有这个配置也能启动
+    name: mall-gateway-service
+  # 从 Nacos 配置中心拉取 mall-gateway-service.yaml；optional 表示没有这个配置也能启动
   config:
     import: "optional:nacos:${spring.application.name}.yaml"
   cloud:
@@ -12,33 +18,46 @@ spring:
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         username: ${NACOS_USERNAME:nacos}
-        password: ${NACOS_PASSWORD:nacos}
+        password: ${NACOS_PASSWORD}
       config:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         username: ${NACOS_USERNAME:nacos}
-        password: ${NACOS_PASSWORD:nacos}
+        password: ${NACOS_PASSWORD}
         file-extension: yaml
     gateway:
+      # 全局跨域：只放行环境变量配置的前端域名（逗号分隔），生产环境改成正式域名
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001}"
+            allowedMethods: "GET,POST,PUT,DELETE,OPTIONS"
+            allowedHeaders: "Authorization,Content-Type,Idempotency-Key"
+            allowCredentials: false
+      # 全局安全响应头
+      default-filters:
+        - AddResponseHeader=X-Content-Type-Options, nosniff
+        - AddResponseHeader=X-Frame-Options, DENY
+        - AddResponseHeader=Referrer-Policy, same-origin
       routes:
         # lb:// 表示从 Nacos 发现服务实例并做客户端负载均衡
-        - id: order-service
-          uri: lb://order-service
+        # Path 同时写裸路径和 /**，保证 POST /api/orders 这种无后缀路径也能匹配
+        - id: mall-user-service
+          uri: lb://mall-user-service
           predicates:
-            - Path=/api/orders,/api/orders/**
-        - id: inventory-service
-          uri: lb://inventory-service
+            - Path=/api/auth,/api/auth/**,/api/users,/api/users/**,/api/admin/users,/api/admin/users/**
+        - id: mall-product-service
+          uri: lb://mall-product-service
           predicates:
-            - Path=/api/products,/api/products/**,/api/inventory,/api/inventory/**
-        - id: account-service
-          uri: lb://account-service
+            - Path=/api/products,/api/products/**,/api/categories,/api/categories/**,/api/admin/products,/api/admin/products/**,/api/admin/categories,/api/admin/categories/**,/api/admin/reviews,/api/admin/reviews/**,/api/favorites,/api/favorites/**
+        - id: mall-order-service
+          uri: lb://mall-order-service
           predicates:
-            - Path=/api/accounts,/api/accounts/**
-        - id: notification-service
-          uri: lb://notification-service
-          predicates:
-            - Path=/api/notifications,/api/notifications/**
+            - Path=/api/orders,/api/orders/**,/api/coupons,/api/coupons/**,/api/admin/orders,/api/admin/orders/**,/api/admin/coupons,/api/admin/coupons/**,/api/admin/stats,/api/admin/stats/**
 
 management:
+  endpoint:
+    health:
+      show-details: never
   endpoints:
     web:
       exposure:
@@ -47,4 +66,4 @@ management:
 logging:
   level:
     root: INFO
-    com.caiya.exercise: INFO
+    com.caiya.mall: INFO

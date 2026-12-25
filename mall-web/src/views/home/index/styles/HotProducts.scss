@@ -1,0 +1,115 @@
+@use '../../../../styles/breakpoints' as *;
+
+.hot {
+  margin-bottom: var(--space-6);
+  // Banner「看热门」锚点滚动时不被顶部导航遮住
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+.hot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.hot-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.hot-title-icon {
+  align-self: center;
+  color: var(--color-brand);
+}
+
+.hot-subtitle {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.hot-nav {
+  display: flex;
+  gap: var(--space-2);
+
+  :deep(.el-button) {
+    margin-left: 0;
+  }
+}
+
+// 横向滚动：吸附对齐、细滚动条、键盘可聚焦滚动
+.hot-scroller {
+  display: flex;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+  }
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+.hot-item {
+  flex: 0 0 240px;
+  scroll-snap-align: start;
+}
+
+.hot-skeleton {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.hot-skeleton-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+}
+
+.hot-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.hot-skeleton-short {
+  width: 55%;
+}
+
+@media (max-width: $breakpoint-sm) {
+  .hot {
+    margin-bottom: var(--space-5);
+  }
+
+  .hot-title {
+    font-size: var(--font-size-lg);
+  }
+
+  .hot-item {
+    flex-basis: 168px;
+  }
+
+  // 手机以手指横滑为主，隐藏左右按钮省空间
+  .hot-nav {
+    display: none;
+  }
+}

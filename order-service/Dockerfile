@@ -1,5 +1,5 @@
 # 多阶段构建：构建上下文是仓库根目录
-# 例：docker build -f order-service/Dockerfile -t exercise/order-service .
+# 例：docker build -f order-service/Dockerfile -t mall/order-service .
 
 # 第一阶段：用 Maven + JDK17 打包本模块（-am 连带构建依赖的父工程）
 FROM maven:3.9-eclipse-temurin-17 AS build
@@ -11,5 +11,6 @@ RUN mvn -pl order-service -am package -DskipTests
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /build/order-service/target/order-service.jar /app/app.jar
-EXPOSE 8081
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+EXPOSE 8093
+# JAVA_OPTS 由 docker-compose 注入（如 -Xms128m -Xmx256m），用 sh -c 才能展开变量
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]

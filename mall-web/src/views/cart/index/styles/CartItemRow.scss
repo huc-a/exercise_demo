@@ -1,0 +1,81 @@
+@use '../../../../styles/breakpoints' as *;
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: var(--space-2);
+  }
+
+  &:first-child {
+    padding-top: var(--space-2);
+  }
+}
+
+.thumb-wrap {
+  flex-shrink: 0;
+  width: 72px;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-name {
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.item-price {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.item-subtotal {
+  width: 110px;
+  flex-shrink: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+// 平板及以下：小计收窄
+@media (max-width: $breakpoint-md) {
+  .item-subtotal {
+    width: 92px;
+  }
+}
+
+// 手机单列换行：图+名称/单价一行，数量/小计/删除下一行
+@media (max-width: $breakpoint-sm) {
+  .cart-item {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .thumb-wrap {
+    width: 56px;
+  }
+
+  .item-info {
+    flex-basis: calc(100% - 68px);
+  }
+
+  .item-subtotal {
+    width: auto;
+    margin-left: auto;
+  }
+}

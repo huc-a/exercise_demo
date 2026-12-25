@@ -1,0 +1,11 @@
+.refund-order {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.refund-amount {
+  color: var(--color-brand);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

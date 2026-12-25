@@ -1,0 +1,11 @@
+.order-page {
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+
+  /* 状态筛选在窄屏横向滚动，不挤压刷新按钮 */
+  &__filter {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+}

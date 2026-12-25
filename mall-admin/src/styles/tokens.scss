@@ -1,0 +1,242 @@
+/**
+ * Design Tokens（语义化 CSS Variables，双主题）：页面只引用 var(--xxx)。
+ * 对比度自算（WCAG AA 正文 4.5:1）：浅色正文/次要/占位对白底 15.72/5.43/4.76，
+ * 标签字对软底 4.55–5.16，白字对主色 5.17；深色正文/次要/占位对卡片
+ * 14.36/7.23/5.49，标签 4.87–8.19，深蓝字对主色 6.96（白字仅 3.16 故改深蓝）。
+ */
+
+/** Element Plus 变量对齐：两主题共用同一映射（值随语义 Token 切换）。
+ *  EP 深色变量选择器为 html.dark（特异性高于 :root），故两处都要 include，
+ *  靠本文件后引入覆盖 EP 预置的浅蓝/粉红 light-* 等默认值。 */
+@mixin el-vars {
+  --el-color-primary: var(--color-primary);
+  --el-color-primary-light-3: var(--color-primary-hover);
+  --el-color-primary-light-8: var(--color-primary-soft);
+  --el-color-primary-light-9: var(--color-primary-soft);
+  --el-color-primary-dark-2: var(--color-primary-active);
+  --el-color-success: var(--color-success);
+  --el-color-success-light-3: var(--color-success-hover);
+  --el-color-success-light-8: var(--color-success-soft);
+  --el-color-success-light-9: var(--color-success-soft);
+  --el-color-success-dark-2: var(--color-success-active);
+  --el-color-warning: var(--color-warning);
+  --el-color-warning-light-3: var(--color-warning-hover);
+  --el-color-warning-light-8: var(--color-warning-soft);
+  --el-color-warning-light-9: var(--color-warning-soft);
+  --el-color-warning-dark-2: var(--color-warning-active);
+  --el-color-danger: var(--color-danger);
+  --el-color-danger-light-3: var(--color-danger-hover);
+  --el-color-danger-light-8: var(--color-danger-soft);
+  --el-color-danger-light-9: var(--color-danger-soft);
+  --el-color-danger-dark-2: var(--color-danger-active);
+  --el-color-error: var(--color-danger);
+  --el-color-error-light-9: var(--color-danger-soft);
+  --el-color-info: var(--color-info);
+  --el-color-info-light-3: var(--color-info-hover);
+  --el-color-info-light-8: var(--color-info-soft);
+  --el-color-info-light-9: var(--color-info-soft);
+  --el-color-info-dark-2: var(--color-info-active);
+
+  --el-bg-color: var(--bg-surface);
+  --el-bg-color-page: var(--bg-page);
+  --el-bg-color-overlay: var(--bg-surface-raised);
+  --el-text-color-primary: var(--text-primary);
+  --el-text-color-regular: var(--text-regular);
+  --el-text-color-secondary: var(--text-secondary);
+  --el-text-color-placeholder: var(--text-placeholder);
+  --el-text-color-disabled: var(--text-placeholder);
+  --el-border-color: var(--border-color);
+  --el-border-color-light: var(--border-color-light);
+  --el-border-color-lighter: var(--border-color-light);
+  --el-border-color-dark: var(--border-color);
+  --el-border-color-darker: var(--border-color);
+  --el-fill-color-blank: var(--bg-surface);
+  --el-fill-color-light: var(--bg-hover);
+  --el-fill-color-lighter: var(--bg-surface-muted);
+  --el-fill-color: var(--bg-hover);
+  --el-fill-color-dark: var(--bg-hover);
+  --el-mask-color: var(--bg-overlay);
+  --el-disabled-bg-color: var(--bg-surface-muted);
+  --el-disabled-text-color: var(--text-placeholder);
+  --el-disabled-border-color: var(--border-color-light);
+  --el-skeleton-color: var(--bg-hover);
+  --el-skeleton-to-color: var(--bg-surface-muted);
+
+  /* 表格：表头/斑马纹用 muted，悬浮用 hover，两主题层级一致 */
+  --el-table-bg-color: var(--bg-surface);
+  --el-table-tr-bg-color: var(--bg-surface);
+  --el-table-header-bg-color: var(--bg-surface-muted);
+  --el-table-header-text-color: var(--text-regular);
+  --el-table-text-color: var(--text-regular);
+  --el-table-row-hover-bg-color: var(--bg-hover);
+  --el-table-current-row-bg-color: var(--color-primary-soft);
+  --el-table-expanded-cell-bg-color: var(--bg-surface-muted);
+  --el-table-border-color: var(--border-color-light);
+
+  --el-card-bg-color: var(--bg-surface);
+  --el-card-border-color: var(--border-color);
+  --el-dialog-bg-color: var(--bg-surface-raised);
+  --el-menu-text-color: var(--text-on-sidebar);
+  --el-menu-hover-bg-color: var(--menu-item-hover-bg);
+  --el-menu-active-color: var(--text-on-sidebar-active);
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: var(--bg-surface-muted);
+  --el-pagination-hover-color: var(--color-primary);
+  --el-input-bg-color: var(--bg-surface);
+  --el-input-border-color: var(--border-strong);
+  --el-input-hover-border-color: var(--text-secondary);
+  --el-input-focus-border-color: var(--color-primary);
+  --el-border-radius-base: var(--radius-sm);
+  --el-border-radius-small: var(--radius-xs);
+  --el-font-family: var(--font-family);
+}
+
+:root {
+  color-scheme: light;
+
+  /* 品牌与状态色（hover/active 供按钮，on-* 为实心按钮字色） */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-active: #1e40af;
+  --color-primary-soft: #eef4fe;
+  --color-on-primary: #ffffff;
+  --color-success: #15803d;
+  --color-success-hover: #166534;
+  --color-success-active: #14532d;
+  --color-success-soft: #eaf7ee;
+  --color-on-success: #ffffff;
+  --color-warning: #b45309;
+  --color-warning-hover: #92400e;
+  --color-warning-active: #78350f;
+  --color-warning-soft: #fdf3e3;
+  --color-on-warning: #ffffff;
+  --color-danger: #c81e1e;
+  --color-danger-hover: #b91c1c;
+  --color-danger-active: #991b1b;
+  --color-danger-soft: #fdecec;
+  --color-on-danger: #ffffff;
+  --color-info: #55677d;
+  --color-info-hover: #47586c;
+  --color-info-active: #3d4c63;
+  --color-info-soft: #eef2f7;
+  --color-on-info: #ffffff;
+
+  /* 背景与容器 */
+  --bg-page: #f2f5fa;
+  --bg-surface: #ffffff;
+  --bg-surface-raised: #ffffff;
+  --bg-surface-muted: #f8fafc;
+  --bg-sidebar: #ffffff;
+  --bg-header: #ffffff;
+  --bg-hover: #eef4fb;
+  --bg-overlay: rgb(15 23 42 / 45%);
+  --bg-login: linear-gradient(135deg, #17263f 0%, #1e3a5f 55%, #2563eb 135%);
+
+  /* 文字层级（对 --bg-surface 均 ≥ 4.5:1） */
+  --text-primary: #16233a;
+  --text-regular: #3d4c63;
+  --text-secondary: #5b6b82;
+  --text-placeholder: #64748b;
+  --text-on-sidebar: #3d4c63;
+  --text-on-sidebar-active: #1d4ed8;
+  --text-inverse: #ffffff;
+
+  /* 边框与菜单 */
+  --border-color: #d3deeb;
+  --border-strong: #7c8ea6; /* 输入框边界对白底 3.35:1，满足非文本 3:1 */
+  --border-color-light: #e6edf5;
+  --menu-item-hover-bg: #f1f5fb;
+  --menu-item-active-bg: #e8effd;
+
+  /* 字体 / 字号 / 行高 */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-size-xs: 12px; --font-size-sm: 13px; --font-size-base: 14px;
+  --font-size-lg: 16px; --font-size-xl: 20px; --font-size-2xl: 28px;
+  --line-height-base: 1.6;
+  --line-height-tight: 1.25;
+
+  /* 间距 */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
+
+  /* 圆角 / 阴影 / 层级 / 动画 */
+  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 6%);
+  --shadow-md: 0 4px 16px rgb(15 23 42 / 10%);
+  --shadow-lg: 0 12px 32px rgb(15 23 42 / 16%);
+  --z-sidebar: 1000;
+  --z-header: 900;
+  --z-overlay: 990;
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+
+  /* 布局尺寸 */
+  --sidebar-width: 220px;
+  --sidebar-collapsed-width: 64px;
+  --header-height: 56px;
+
+  @include el-vars;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* 深色品牌/状态色提亮；实心按钮改深蓝字（白字对亮主色仅 3.16:1） */
+  --color-primary: #6b9bff;
+  --color-primary-hover: #7aa5ff;
+  --color-primary-active: #93b6ff;
+  --color-primary-soft: #1c2f57;
+  --color-on-primary: #0a1120;
+  --color-success: #4ade80;
+  --color-success-hover: #86efac;
+  --color-success-active: #bbf7d0;
+  --color-success-soft: #14301f;
+  --color-on-success: #0a1120;
+  --color-warning: #fbbf24;
+  --color-warning-hover: #fcd34d;
+  --color-warning-active: #fde68a;
+  --color-warning-soft: #3a2c10;
+  --color-on-warning: #0a1120;
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+  --color-danger-active: #fecaca;
+  --color-danger-soft: #3d1a1a;
+  --color-on-danger: #0a1120;
+  --color-info: #94a3b8;
+  --color-info-hover: #a8bdd4;
+  --color-info-active: #c3d0e4;
+  --color-info-soft: #22304a;
+  --color-on-info: #0a1120;
+
+  /* 三层：侧边栏最深 < 内容区 < 卡片/浮层 */
+  --bg-page: #0e1626;
+  --bg-surface: #16213a;
+  --bg-surface-raised: #1c2a47;
+  --bg-surface-muted: #131e33;
+  --bg-sidebar: #0a1120;
+  --bg-header: #111b30;
+  --bg-hover: #1e2c49;
+  --bg-overlay: rgb(2 6 17 / 65%);
+  --bg-login: linear-gradient(135deg, #050b18 0%, #0e1d3a 55%, #1d4ed8 140%);
+
+  --text-primary: #eef3fb;
+  --text-regular: #c3d0e4;
+  --text-secondary: #9db0ca;
+  --text-placeholder: #8499b5;
+  --text-on-sidebar: #a9bcd6;
+  --text-on-sidebar-active: #ffffff;
+  --text-inverse: #ffffff;
+
+  --border-color: #2a3a5c;
+  --border-strong: #63799a; /* 输入框边界对卡片 3.60:1 / 浮层 3.22:1 */
+  --border-color-light: #223252;
+  --menu-item-hover-bg: #16233f;
+  --menu-item-active-bg: #1d4ed8;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 35%);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 45%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 55%);
+
+  @include el-vars;
+}

@@ -1,0 +1,53 @@
+.review-form {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.form-title {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.form-label {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-md);
+}
+
+// 星级颜色走品牌 Token，双主题一致
+.form-rate {
+  --el-rate-fill-color: var(--color-brand);
+  --el-rate-void-color: var(--color-border-strong);
+}
+
+.form-rating-text {
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+.form-error {
+  margin: var(--space-2) 0;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+.login-guide {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+}

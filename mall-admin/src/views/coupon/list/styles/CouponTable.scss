@@ -1,0 +1,13 @@
+.coupon-table {
+  &__name {
+    display: block;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  &__value {
+    margin-left: var(--space-2);
+    font-weight: 600;
+    color: var(--color-danger);
+  }
+}

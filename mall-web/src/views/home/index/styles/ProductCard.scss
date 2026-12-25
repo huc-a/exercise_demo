@@ -1,0 +1,131 @@
+@use '../../../../styles/breakpoints' as *;
+
+// 卡片等高：卡体与信息区纵向 flex，价格/按钮靠底对齐
+.product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  transition: box-shadow var(--duration-normal), border-color var(--duration-normal);
+
+  &:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  // 去掉 el-card 默认内边距，图片贴边
+  :deep(.el-card__body) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0;
+  }
+}
+
+.image-wrap {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: var(--color-surface-muted);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.product-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.product-name-wrap {
+  font-size: inherit;
+}
+
+.product-name {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: none;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-brand);
+  }
+}
+
+.product-subtitle {
+  min-height: 20px;
+  margin: var(--space-1) 0 var(--space-2);
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.product-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin-top: auto;
+  margin-bottom: var(--space-3);
+}
+
+// 销量紧跟价格；库存靠右。窄卡放不下时整行换行，不挤压价格
+.sales {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.price {
+  color: var(--color-brand);
+  font-size: var(--font-size-price);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.stock {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+
+  &--low {
+    color: var(--color-warning);
+    font-weight: 600;
+  }
+
+  &--out {
+    font-weight: 600;
+  }
+}
+
+.add-btn {
+  width: 100%;
+}
+
+@media (max-width: $breakpoint-sm) {
+  .product-info {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+
+  .price {
+    font-size: var(--font-size-lg);
+  }
+}

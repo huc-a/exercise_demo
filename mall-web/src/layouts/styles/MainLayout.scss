@@ -1,0 +1,221 @@
+@use '../../styles/breakpoints' as *;
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+// 跳过导航链接：平时隐藏，键盘聚焦时出现
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: var(--space-4);
+  z-index: calc(var(--z-header) + 1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 600;
+  transition: top var(--duration-fast);
+
+  &:focus-visible {
+    top: var(--space-2);
+  }
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-header);
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: var(--layout-max-width);
+  height: var(--header-height);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.logo {
+  flex-shrink: 0;
+  padding: var(--space-1) 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-brand);
+  white-space: nowrap;
+}
+
+.menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  transition: color var(--duration-fast), background-color var(--duration-fast);
+
+  &:hover {
+    color: var(--color-brand);
+    background: var(--color-surface-hover);
+  }
+
+  // 当前页：品牌色文字 + 柔底，不只靠颜色（aria-current 由 router-link 提供）
+  &.router-link-exact-active {
+    color: var(--color-brand);
+    background: var(--color-brand-soft);
+    font-weight: 600;
+  }
+}
+
+.nav-item-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.nickname {
+  max-width: 140px;
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-10);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.footer {
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+}
+
+// 窄桌面（≤1024）：收紧间距，昵称截断更短
+@media (max-width: $breakpoint-lg) {
+  .header-inner {
+    gap: var(--space-4);
+  }
+
+  .nickname {
+    max-width: 96px;
+  }
+}
+
+// 平板及以下（≤768）：汉堡菜单展开为下拉面板，导航纵向排列
+@media (max-width: $breakpoint-md) {
+  .header-inner {
+    gap: var(--space-3);
+  }
+
+  .logo {
+    font-size: var(--font-size-lg);
+  }
+
+  .menu-button {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .nav {
+    position: absolute;
+    top: var(--header-height);
+    right: 0;
+    left: 0;
+    z-index: var(--z-overlay);
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+
+    &--open {
+      display: flex;
+    }
+  }
+
+  .nav-item {
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-sm);
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .user-area {
+    margin-left: 0;
+  }
+
+  .nickname {
+    display: none;
+  }
+}
+
+// 手机（≤390 一档）：页边距收紧
+@media (max-width: $breakpoint-sm) {
+  .main {
+    padding: var(--space-4) var(--space-3) var(--space-8);
+  }
+
+  .header-inner {
+    padding: 0 var(--space-3);
+  }
+}

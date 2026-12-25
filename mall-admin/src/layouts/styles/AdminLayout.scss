@@ -1,0 +1,193 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg-page);
+
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    background: var(--bg-overlay);
+  }
+
+  /* 侧边栏：浅色白底深字 / 深色最深一层，两主题都有层级 */
+  &__sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    transition: width var(--transition-base), transform var(--transition-base);
+    z-index: var(--z-sidebar);
+
+    &.is-collapsed {
+      width: var(--sidebar-collapsed-width);
+    }
+  }
+
+  &__logo {
+    height: var(--header-height);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color-light);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  &__menu {
+    flex: 1;
+    border-right: none;
+    background: transparent;
+    overflow-y: auto;
+
+    :deep(.el-menu-item) {
+      height: 44px;
+      color: var(--text-on-sidebar);
+      margin: var(--space-1) var(--space-2);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+
+      &:hover {
+        background: var(--menu-item-hover-bg);
+        color: var(--text-primary);
+      }
+
+      &.is-active {
+        background: var(--menu-item-active-bg);
+        color: var(--text-on-sidebar-active);
+        font-weight: 600;
+      }
+    }
+
+    &.el-menu--collapse :deep(.el-menu-item) {
+      margin: var(--space-1) var(--space-2);
+      padding: 0;
+      justify-content: center;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__header {
+    height: var(--header-height);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    z-index: var(--z-header);
+  }
+
+  &__header-left,
+  &__header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  &__collapse-btn {
+    font-size: var(--font-size-xl);
+    color: var(--text-regular);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    line-height: var(--line-height-tight);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-regular);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+  }
+
+  &__avatar {
+    font-size: 22px;
+    color: var(--color-primary);
+  }
+
+  &__username {
+    font-size: var(--font-size-base);
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__main {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-5);
+  }
+}
+
+/* 移动端：侧边栏变抽屉，默认收起（与 AdminLayout 的 768px 判定一致） */
+@media (max-width: 768px) {
+  .layout {
+    &__sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      transform: translateX(-100%);
+      box-shadow: var(--shadow-lg);
+
+      &.is-mobile-open {
+        transform: translateX(0);
+      }
+    }
+
+    &__main {
+      padding: var(--space-3);
+    }
+
+    &__header {
+      padding: 0 var(--space-3);
+    }
+
+    &__username {
+      display: none;
+    }
+  }
+}
+
+/* 平板：主内容收紧内边距（侧边栏首屏默认折叠见 AdminLayout） */
+@media (max-width: 1024px) {
+  .layout__main {
+    padding: var(--space-4);
+  }
+}

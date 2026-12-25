@@ -12,19 +12,18 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.caiya.exercise</groupId>
-    <artifactId>exercise-demo</artifactId>
+    <groupId>com.caiya.mall</groupId>
+    <artifactId>mall-demo</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
-    <name>exercise-demo</name>
-    <description>微服务练手项目：Nacos + MySQL + Redis + RocketMQ + Seata</description>
+    <name>mall-demo</name>
+    <description>微服务商城系统：Nacos + MySQL + Redis + RocketMQ + Seata</description>
 
     <modules>
         <module>gateway-service</module>
+        <module>user-service</module>
+        <module>product-service</module>
         <module>order-service</module>
-        <module>inventory-service</module>
-        <module>account-service</module>
-        <module>notification-service</module>
     </modules>
 
     <properties>
@@ -57,7 +56,7 @@
     </dependencyManagement>
 
     <build>
-        <!-- 各模块打出的 jar 名就是模块名，如 order-service.jar，Dockerfile 里好引用 -->
+        <!-- 各模块打出的 jar 名就是模块名，如 user-service.jar，Dockerfile 里好引用 -->
         <finalName>${project.artifactId}</finalName>
     </build>
 </project>

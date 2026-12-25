@@ -5,14 +5,14 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.caiya.exercise</groupId>
-        <artifactId>exercise-demo</artifactId>
+        <groupId>com.caiya.mall</groupId>
+        <artifactId>mall-demo</artifactId>
         <version>1.0.0</version>
     </parent>
 
     <artifactId>order-service</artifactId>
     <name>order-service</name>
-    <description>订单服务：下单编排，Seata 全局事务发起方，RocketMQ 生产者</description>
+    <description>商城订单服务：下单编排（Seata 全局事务发起方）、支付/取消/发货、RocketMQ 生产者</description>
 
     <dependencies>
         <dependency>
@@ -29,7 +29,7 @@
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- Feign 声明式 HTTP 客户端，调用库存/账户服务 -->
+        <!-- Feign 声明式 HTTP 客户端，调用商品服务查价/扣库存/恢复库存 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
@@ -52,11 +52,16 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-seata</artifactId>
         </dependency>
-        <!-- RocketMQ 生产者，下单成功后发 order-created 消息 -->
+        <!-- RocketMQ 生产者，支付成功后发 order-paid 消息 -->
         <dependency>
             <groupId>org.apache.rocketmq</groupId>
             <artifactId>rocketmq-spring-boot-starter</artifactId>
             <version>${rocketmq-spring-boot-starter.version}</version>
+        </dependency>
+        <!-- Redis：下单幂等键存储（Idempotency-Key -> orderId） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

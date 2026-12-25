@@ -1,0 +1,50 @@
+.form-full {
+  width: 100%;
+}
+
+.form-alert {
+  margin-bottom: var(--space-4);
+}
+
+/* 价格/库存并排，窄屏自动堆叠 */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-4);
+}
+
+@media (max-width: 560px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-number {
+  width: 160px;
+  max-width: 100%;
+}
+
+.form-unit {
+  margin-left: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.form-thumb {
+  width: 80px;
+  height: 80px;
+  aspect-ratio: 1;
+  border: 1px solid var(--border-color-light);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-muted);
+
+  &__error {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+  }
+}
