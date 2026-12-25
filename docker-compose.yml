@@ -93,6 +93,19 @@ services:
       retries: 24
       start_period: 30s
 
+
+  # 命名卷默认 root 所有，rocketmq 用户（3000）写不进去会导致 Broker 启动失败，
+  # 先用一次性容器把 store/logs 卷的属主改给 rocketmq。
+  rocketmq-init:
+    image: apache/rocketmq:5.1.4
+    container_name: exercise-rocketmq-init
+    user: "0:0"
+    command: sh -c "mkdir -p /home/rocketmq/store /logs-broker /logs-nameserver && chown -R 3000:3000 /home/rocketmq/store /logs-broker /logs-nameserver"
+    volumes:
+      - rocketmq-store:/home/rocketmq/store
+      - rocketmq-broker-logs:/logs-broker
+      - rocketmq-nameserver-logs:/logs-nameserver
+
   rocketmq-nameserver:
     image: apache/rocketmq:5.1.4
     container_name: exercise-rocketmq-nameserver
@@ -106,6 +119,9 @@ services:
       - "127.0.0.1:9876:9876"
     volumes:
       - rocketmq-nameserver-logs:/home/rocketmq/logs
+    depends_on:
+      rocketmq-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9876'"]
       interval: 5s
@@ -130,6 +146,8 @@ services:
       - rocketmq-store:/home/rocketmq/store
       - rocketmq-broker-logs:/home/rocketmq/logs
     depends_on:
+      rocketmq-init:
+        condition: service_completed_successfully
       rocketmq-nameserver:
         condition: service_healthy
     healthcheck:
